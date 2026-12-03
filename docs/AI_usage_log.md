@@ -3,8 +3,6 @@
 This file documents how generative AI tools were used during the project.
 It will be updated throughout the Final project.
 
-## Midterm Blueprint
-
 ## Tool
 OpenAI ChatGPT
 
