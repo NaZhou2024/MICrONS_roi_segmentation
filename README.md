@@ -1,136 +1,176 @@
-Midterm Project for Computation Vision class Fall 2026
 # Automated Neuronal ROI Segmentation in MICrONS Two-Photon Imaging
+
+Final Project — ITAI 1378 Computer Vision and AI  
+Fall 2026
 
 ## Project Overview
 
-This project is a Tier 1 computer vision application for automated neuronal
-region-of-interest (ROI) segmentation in two-photon microscopy images.
+This project explores automated neuronal region-of-interest (ROI) segmentation in two-photon microscopy images using a lightweight U-Net implemented in PyTorch.
 
-The application will take selected processed two-photon images from the
-MICrONS functional imaging dataset as input and use a U-Net segmentation
-model to predict neuronal ROI masks. The predicted masks will be compared
-with published MICrONS reference segmentations using IoU and Dice scores.
+A small subset of the publicly available MICrONS functional imaging dataset was used to develop an end-to-end workflow for data extraction, preprocessing, model training, prediction, and quantitative evaluation.
+
+This project is an exploratory proof of concept rather than a production-ready neuronal segmentation system.
 
 ## Tier
 
-**Tier 1 – Single-model computer vision application**
+**Tier 1 — Single-model computer vision application**
 
-This tier was selected because the project focuses on one end-to-end
-semantic segmentation model with a clearly defined image input, mask output,
-and quantitative evaluation.
+The project focuses on binary semantic segmentation using a U-Net architecture with a clearly defined image input, mask output, and quantitative evaluation.
+
+Two loss function configurations were investigated using the same model architecture.
 
 ## Problem Statement
 
-Two-photon microscopy can produce large numbers of image frames, making
-manual identification of neuronal regions repetitive and time-consuming.
-Consistent neuronal ROIs are important for downstream visualization and
-functional analysis, including analysis of calcium activity.
+Two-photon microscopy produces large numbers of imaging frames. Identifying neuronal regions manually can be repetitive and time-consuming.
 
-## Solution Overview
+Consistent neuronal ROI segmentation is important for downstream visualization and functional analysis, including calcium activity analysis.
 
-The application will process selected two-photon images using a U-Net
-segmentation model and generate predicted neuronal ROI masks.
+This project investigates whether a lightweight deep-learning model can learn neuronal ROI segmentation patterns from a limited imaging dataset.
 
-Predicted masks will be compared with MICrONS reference segmentation masks
-using visual overlays, Intersection over Union (IoU), and Dice coefficient.
+## Dataset
+
+**Source:** MICrONS Cubic Millimeter Functional Imaging Dataset
+
+https://www.microns-explorer.org/cortical-mm3
+
+The project used:
+
+- One functional imaging field
+- 200 extracted imaging frames
+- Image dimensions: 440 × 248 pixels
+- 1,387 reference ROI labels
+- A normalized mean fluorescence image
+- A corresponding binary reference ROI mask
+
+The 200 imaging frames were used to construct a representative fluorescence image rather than 200 independently labeled training examples.
+
+The complete functional imaging scans were not downloaded because of their large file sizes.
+
+Additional dataset information is available in [data/README.md](data/README.md).
 
 ## Technical Approach
 
-- Computer vision task: semantic segmentation
-- Initial output: binary neuronal ROI mask
-- Model: U-Net segmentation model
+- Computer vision task: binary semantic segmentation
+- Model: lightweight U-Net (SmallUNet)
+- Trainable parameters: 117,393
 - Framework: PyTorch
-- Input: processed 2D two-photon image
-- Evaluation: IoU, Dice coefficient, and visual mask comparison
+- Optimizer: Adam
+- Learning rate: 0.001
+- Training duration: 10 epochs
+- Prediction threshold: 0.5
+- Validation: spatially separated image patches
 
-A pretrained encoder will be used if it is compatible with the selected
-microscopy data. Otherwise, a small U-Net baseline will be trained on the
-selected subset.
+Two training configurations were evaluated:
 
-## Data Plan
+1. U-Net with BCE + Dice loss
+2. U-Net with BCE-only loss
 
-**Source:** MICrONS cubic-millimeter functional imaging dataset
+An all-foreground prediction was included as a trivial baseline.
 
-The public MICrONS release contains raster- and motion-corrected two-photon
-functional imaging scans together with processed functional data including
-cell segmentation masks and calcium traces.
+## Project Workflow
 
-Because the complete imaging dataset is very large, this project will use
-only a small subset from one scan or imaging field.
+1. Explore the public MICrONS imaging dataset.
+2. Extract a manageable subset of imaging frames.
+3. Generate a representative mean fluorescence image.
+4. Prepare the corresponding binary reference ROI mask.
+5. Create spatially separated training and validation patches.
+6. Train a lightweight U-Net.
+7. Evaluate segmentation performance.
+8. Compare loss functions and investigate segmentation failures.
+9. Save trained models and experimental results.
 
-Planned data preparation:
+## Evaluation Metrics
 
-1. Select one functional imaging scan or field.
-2. Extract a manageable set of representative 2D frames or summary images.
-3. Retrieve the published ROI segmentation for the same imaging field.
-4. Prepare aligned image-mask pairs for model development and evaluation.
+- Dice coefficient
+- Intersection over Union (IoU)
+- Predicted foreground coverage
+- Qualitative mask comparison
 
-Data source:
-https://www.microns-explorer.org/cortical-mm3
+### Original Performance Targets
 
-## Success Metrics
+| Metric | Target |
+|---|---:|
+| Dice | ≥ 0.70 |
+| IoU | ≥ 0.60 |
 
-### Primary metric
-Mean Intersection over Union (IoU)
+## Final Results
 
-Initial target: **mean IoU >= 0.60**
+| Model | Validation Dice | Validation IoU | Foreground Coverage |
+|---|---:|---:|---:|
+| All-foreground baseline | 0.6308 | 0.4607 | 100.00% |
+| U-Net (BCE + Dice) | 0.6497 | 0.4812 | 88.60% |
+| U-Net (BCE only) | 0.6501 | 0.4816 | 71.79% |
+| Reference mask | — | — | 46.07% |
 
-### Secondary metric
-Mean Dice coefficient
+The table reports the final-epoch results for both trained models.
 
-Initial target: **mean Dice >= 0.70**
+![Final Model Comparison](results/final_model_comparison.png)
 
-Qualitative evaluation will also compare the original image, reference mask,
-predicted mask, and overlay.
+## Key Findings
 
-## Milestone Plan
+- Both U-Net models slightly outperformed the all-foreground baseline.
+- BCE-only training reduced foreground overprediction compared with BCE + Dice training.
+- Both models substantially overestimated neuronal ROI coverage.
+- Visual inspection revealed merged foreground regions and inaccurate segmentation boundaries.
+- Neither model achieved the original Dice and IoU targets.
 
-| Week | Phase | Goal |
-|---|---|---|
-| 5 | Blueprint | Proposal, GitHub repository, data source, and metrics defined |
-| 6 | First Working Demo | Run an end-to-end segmentation baseline on 5–10 sample images |
-| 7–8 | Make It Yours | Prepare MICrONS subset, refine preprocessing, and train or fine-tune if needed |
-| 9 | Improve & Measure | Compute IoU and Dice, inspect failure cases, and make focused improvements |
-| 10 | Package & Present | Finalize notebook, demo, README, repository, and presentation |
+## Limitations
 
-## Risks and Plan B
+- Only one imaging field was used.
+- The validation set contained three spatially separated patches.
+- The extracted frames were not independently labeled training examples.
+- Spatial separation did not provide independent imaging-field validation.
+- Binary semantic segmentation did not explicitly distinguish individual neuronal instances.
 
-### Risk 1: Data access and format
+The results should therefore be interpreted as an exploratory proof of concept.
 
-MICrONS functional imaging files are very large and may require specialized
-preprocessing.
+## Repository Structure
 
-**Plan B:** Work only with exported representative images and matching ROI
-masks instead of downloading complete scans.
+| Directory | Description |
+|---|---|
+| [notebooks/](notebooks/) | Data exploration, preprocessing, training, and evaluation |
+| [data/](data/) | Dataset source and preparation documentation |
+| [models/](models/) | Saved U-Net model weights |
+| [results/](results/) | Evaluation results and comparison figures |
+| [docs/](docs/) | Project proposal, final documentation, and AI usage log |
 
-### Risk 2: Model and data compatibility
+## How to Run
 
-A pretrained segmentation model may not transfer well to two-photon
-microscopy images.
+1. Open the project notebooks in Google Colab.
+2. Follow the numbered notebook sections in order.
+3. Install the required dependencies using the setup cells.
+4. Retrieve and prepare the selected MICrONS data.
+5. Run the model training and evaluation sections.
 
-**Plan B:** Train a small U-Net baseline on the selected subset and limit the
-application to a one-field proof of concept.
+The trained model weights are also available in the models directory.
 
 ## Resources
 
 - Python
 - PyTorch
 - NumPy
-- OpenCV
 - Matplotlib
+- tifffile
+- boto3
+- s3fs
 - Google Colab
 - GitHub
 
-Estimated project cost: **$0**
+## Future Work
 
-## Future Extension
+- Include additional independently labeled imaging fields.
+- Improve image preprocessing and training data diversity.
+- Investigate alternative loss functions and segmentation methods.
+- Explore instance segmentation for individual neuronal ROIs.
+- Evaluate performance on independent imaging sessions.
+- Extend the workflow to calcium activity analysis.
 
-A future version could extend the application from ROI segmentation to
-calcium-activity analysis:
+## Project Documentation
 
-Two-photon image → neuronal ROI segmentation → ROI calcium trace extraction
-→ activity visualization over time.
+See the [docs/](docs/) directory for the original proposal, AI usage log, and final project documentation.
 
-This would keep the capstone focused on the functional imaging data without
-requiring EM co-registration.
+## Acknowledgments
 
+This project uses publicly available functional imaging data and reference ROI annotations from the MICrONS project.
+
+AI-assisted development is documented in the AI usage log.
