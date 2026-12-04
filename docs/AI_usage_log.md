@@ -17,3 +17,4 @@ OpenAI ChatGPT
 - Discussed spatial separation of training and validation patches.
 - Assisted with Dice, IoU, and foreground coverage calculations.
 - Assisted with saving model weights, figures, and evaluation results.
+- Helped with adding a demonstration section at the end of notebook 3 for loading trained models, running inference, calculating performance metrics, and visualizing segmentation errors.
