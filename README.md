@@ -11,6 +11,32 @@ A small subset of the publicly available MICrONS functional imaging dataset was 
 
 This project is an exploratory proof of concept rather than a production-ready neuronal segmentation system.
 
+## Quick Start — Run the Demo Without Retraining
+
+The trained U-Net models and prepared MICrONS dataset are available in a single downloadable demo package.
+
+**[Download the Demo Package (Google Drive)](https://drive.google.com/file/d/11ea8qZxbTOnI8DbbHClMNDz-coyhzhs3/view?usp=sharing)**
+
+The package includes:
+
+- `microns_field4_200frames.npz`
+- `unet_bce_dice.pth`
+- `unet_bce_only.pth`
+
+### Instructions
+
+1. Download and extract the demo package.
+2. Open [03_MICrONS_UNet_Training.ipynb](notebooks/03_MICrONS_UNet_Training.ipynb) in Google Colab.
+3. Navigate directly to Section 9 — Final Demo.
+4. Run Section 9.1 and upload the three required files when prompted.
+5. Run Sections 9.2–9.5 to generate predictions, evaluate segmentation performance, and visualize failure cases.
+
+No model retraining or full MICrONS scan download is required.
+
+### Demo Video
+
+[Watch the system demonstration](https://drive.google.com/file/d/1sUsHSDYmcCJdtZgCEYbt8Hvpoy_87zqX/view?usp=drive_link)
+
 ## Tier
 
 **Tier 1 — Single-model computer vision application**
